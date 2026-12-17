@@ -23,7 +23,6 @@ jobs:
       - name: Run OpenCode
         uses: anomalyco/opencode/github@latest
         env:
-          MOONSHOT_API_KEY: ${{ secrets.MOONSHOT_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AZURE_KIMI_API_KEY: ${{ secrets.AZURE_KIMI_API_KEY }}
         with:
-          model: moonshotai/kimi-k2.7-code
+          model: azure-kimi/kimi-k2-7-code
