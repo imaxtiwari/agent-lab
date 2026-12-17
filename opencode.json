@@ -17,7 +17,36 @@
           }
         }
       }
+    },
+    "azure-astra": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Astra via Azure proxy",
+      "options": {
+        "baseURL": "https://kimi-proxy.livelywater-3f287966.centralindia.azurecontainerapps.io/v1",
+        "apiKey": "{env:AZURE_ASTRA_API_KEY}"
+      },
+      "models": {
+        "gpt-6-astra": {
+          "name": "GPT-6 Astra (Azure proxy)",
+          "limit": {
+            "context": 922000,
+            "output": 32000
+          }
+        }
+      }
     }
   },
-  "model": "azure-kimi/kimi-k2-7-code"
+  "model": "azure-kimi/kimi-k2-7-code",
+  "agent": {
+    "planner": {
+      "description": "Plans big tasks before coding starts. Use for architecture and hard problems only.",
+      "model": "azure-astra/gpt-6-astra",
+      "prompt": "You are the planner. Break the task into small, ordered steps with acceptance criteria. Do not write code. Flag risks and unknowns plainly."
+    },
+    "reviewer": {
+      "description": "Reviews pull requests with fresh eyes. Use for important changes and escalation after repeated test failures.",
+      "model": "azure-astra/gpt-6-astra",
+      "prompt": "You are the reviewer. Read the diff against the issue and AGENTS.md. Report bugs, missing tests, and scope creep plainly, most serious first. Do not rewrite the code."
+    }
+  }
 }
