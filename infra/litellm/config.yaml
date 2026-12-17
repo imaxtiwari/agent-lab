@@ -1,0 +1,31 @@
+# LiteLLM proxy config: one doorway for every model.
+# Keys come from environment variables, never from this file.
+model_list:
+  - model_name: kimi-coder
+    litellm_params:
+      model: openai/kimi-k2-7-code
+      api_base: https://compass-kimi-fdry.services.ai.azure.com/openai/v1
+      api_key: os.environ/AZURE_KIMI_API_KEY
+  - model_name: astra-planner
+    litellm_params:
+      model: openai/gpt-6-astra
+      api_base: https://kimi-proxy.livelywater-3f287966.centralindia.azurecontainerapps.io/v1
+      api_key: os.environ/AZURE_ASTRA_API_KEY
+  # Add when a Sol key exists, planner seat at a quarter of Astra burn:
+  # - model_name: sol-planner
+  #   litellm_params:
+  #     model: openai/gpt-6.2-sol
+  #     api_base: os.environ/SOL_API_BASE
+  #     api_key: os.environ/SOL_API_KEY
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+
+litellm_settings:
+  drop_params: true
+  num_retries: 2
+  request_timeout: 600
+
+# Budget caps are set per virtual key through the LiteLLM admin API after
+# deploy: one key per role (coder, planner, reviewer), daily and monthly
+# caps on each. Agents never hold provider keys, only virtual keys.
