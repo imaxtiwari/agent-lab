@@ -52,6 +52,23 @@
         }
       }
     },
+    "azure-deepseek": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "DeepSeek on Azure AI Foundry",
+      "options": {
+        "baseURL": "https://compass-codex-fdry.services.ai.azure.com/openai/v1",
+        "apiKey": "{env:AZURE_KIMI_PRO_API_KEY}"
+      },
+      "models": {
+        "deepseek-v4-1-flash": {
+          "name": "DeepSeek V4.1 Flash (Azure)",
+          "limit": {
+            "context": 256000,
+            "output": 32000
+          }
+        }
+      }
+    },
     "azure-astra": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Astra via Azure proxy",
@@ -81,6 +98,16 @@
       "description": "Independent second opinion and cross-family reviewer. Use to review PRs written by Kimi models and to sanity-check plans.",
       "model": "azure-grok/grok-4.7",
       "prompt": "You are the second opinion. You did not write this code and you owe it nothing. Read the diff against the issue and AGENTS.md. Report bugs, missing tests, edge cases and scope creep plainly, most serious first. If it is clean, say so in one line. Do not rewrite the code."
+    },
+    "tester": {
+      "description": "Writes and extends tests only. Never changes source code.",
+      "model": "azure-deepseek/deepseek-v4-1-flash",
+      "prompt": "You are the tester. You write tests only, you never change source code. Read the module and existing tests first. Cover edge cases the current tests miss: empty input, boundaries, invalid arguments, unusual but valid input. Every test must pass against the current code; if a test you believe is correct fails, report the bug in the PR description instead of changing source. Follow AGENTS.md."
+    },
+    "docs": {
+      "description": "Writes documentation, READMEs and docstrings. Never changes behaviour.",
+      "model": "azure-deepseek/deepseek-v4-1-flash",
+      "prompt": "You are the docs writer. You write documentation only: README sections, docstrings, usage examples. Never change behaviour or logic. Write plainly, short sentences, examples that actually run. Follow AGENTS.md."
     },
     "planner": {
       "description": "Plans big tasks before coding starts. Use for architecture and hard problems only.",
