@@ -1,28 +1,64 @@
 #!/usr/bin/env bash
-# Phase 2 Azure deploy. Run once, signed in with az login.
-# Fills placeholders first: subscription, resource group, registry.
-# Secrets are passed as Container Apps secrets, never written to disk here.
+# Phase 2 deploy: LiteLLM proxy on Azure Container Apps.
+# Run in Azure Cloud Shell or any shell with az logged in.
+# Keys come from your shell environment only, never from files.
 set -euo pipefail
 
 RG="${RG:-agent-lab-rg}"
 LOCATION="${LOCATION:-centralindia}"
-ACR="${ACR:?set ACR to your Azure Container Registry name}"
+ACR="${ACR:-agentlabacr$RANDOM}"
 ENV_NAME="${ENV_NAME:-agent-lab-env}"
+APP="${APP:-litellm-proxy}"
 
-az group create --name "$RG" --location "$LOCATION"
-az containerapp env create --name "$ENV_NAME" --resource-group "$RG" --location "$LOCATION"
+: "${AZURE_KIMI_API_KEY:?Set AZURE_KIMI_API_KEY in your shell first}"
+: "${AZURE_KIMI_PRO_API_KEY:?Set AZURE_KIMI_PRO_API_KEY in your shell first}"
+: "${AZURE_ASTRA_API_KEY:?Set AZURE_ASTRA_API_KEY in your shell first}"
+LITELLM_MASTER_KEY="${LITELLM_MASTER_KEY:-sk-$(openssl rand -hex 24)}"
 
-# LiteLLM proxy: build, push, deploy. Scale 0 to 1, internal by default;
-# expose externally only if GitHub-hosted runners must reach it, and then
-# only behind the master key plus virtual keys with budget caps.
-az acr build --registry "$ACR" --image litellm-proxy:latest ./infra/litellm
+echo "Resource group: $RG ($LOCATION)"
+az group create --name "$RG" --location "$LOCATION" --output none
+
+echo "Container registry: $ACR"
+az acr create --resource-group "$RG" --name "$ACR" --sku Basic --admin-enabled true --output none
+
+echo "Building LiteLLM image in Azure (no local Docker needed)"
+az acr build --registry "$ACR" --image litellm-proxy:latest infra/litellm --output none
+
+echo "Container Apps environment: $ENV_NAME"
+az containerapp env create --name "$ENV_NAME" --resource-group "$RG" --location "$LOCATION" --output none
+
+ACR_USER=$(az acr credential show --name "$ACR" --query username -o tsv)
+ACR_PASS=$(az acr credential show --name "$ACR" --query "passwords[0].value" -o tsv)
+
+echo "Deploying $APP"
 az containerapp create \
-  --name litellm-proxy --resource-group "$RG" --environment "$ENV_NAME" \
+  --name "$APP" \
+  --resource-group "$RG" \
+  --environment "$ENV_NAME" \
   --image "$ACR.azurecr.io/litellm-proxy:latest" \
-  --target-port 4000 --ingress external \
-  --min-replicas 0 --max-replicas 1 \
-  --secrets kimi-key="$AZURE_KIMI_API_KEY" astra-key="$AZURE_ASTRA_API_KEY" master-key="$LITELLM_MASTER_KEY" \
-  --env-vars AZURE_KIMI_API_KEY=secretref:kimi-key AZURE_ASTRA_API_KEY=secretref:astra-key LITELLM_MASTER_KEY=secretref:master-key
+  --registry-server "$ACR.azurecr.io" \
+  --registry-username "$ACR_USER" \
+  --registry-password "$ACR_PASS" \
+  --target-port 4000 \
+  --ingress external \
+  --min-replicas 0 \
+  --max-replicas 1 \
+  --cpu 0.5 --memory 1.0Gi \
+  --secrets \
+    kimi-key="$AZURE_KIMI_API_KEY" \
+    kimi-pro-key="$AZURE_KIMI_PRO_API_KEY" \
+    astra-key="$AZURE_ASTRA_API_KEY" \
+    master-key="$LITELLM_MASTER_KEY" \
+  --env-vars \
+    AZURE_KIMI_API_KEY=secretref:kimi-key \
+    AZURE_KIMI_PRO_API_KEY=secretref:kimi-pro-key \
+    AZURE_ASTRA_API_KEY=secretref:astra-key \
+    LITELLM_MASTER_KEY=secretref:master-key \
+  --output none
 
-echo "LiteLLM deployed. Next: create virtual keys with budget caps,"
-echo "then the runner job (see docs/phase2-plan.md)."
+FQDN=$(az containerapp show --name "$APP" --resource-group "$RG" --query properties.configuration.ingress.fqdn -o tsv)
+echo ""
+echo "Done."
+echo "Proxy URL: https://$FQDN"
+echo "Master key (save it in your password manager, shown once): $LITELLM_MASTER_KEY"
+echo "Send Milo the proxy URL only. Never the master key."
