@@ -26,6 +26,7 @@ jobs:
         uses: anomalyco/opencode/github@latest
         env:
           AZURE_KIMI_API_KEY: ${{ secrets.AZURE_KIMI_API_KEY }}
+          AZURE_KIMI_PRO_API_KEY: ${{ secrets.AZURE_KIMI_PRO_API_KEY }}
           AZURE_ASTRA_API_KEY: ${{ secrets.AZURE_ASTRA_API_KEY }}
         with:
           model: azure-kimi/kimi-k2-7-code

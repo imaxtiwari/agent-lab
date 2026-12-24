@@ -18,6 +18,23 @@
         }
       }
     },
+    "azure-kimi-pro": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Kimi K3.1 Pro on Azure AI Foundry",
+      "options": {
+        "baseURL": "https://compass-codex-fdry.services.ai.azure.com/openai/v1",
+        "apiKey": "{env:AZURE_KIMI_PRO_API_KEY}"
+      },
+      "models": {
+        "kimi-k3-1-pro": {
+          "name": "Kimi K3.1 Pro (Azure)",
+          "limit": {
+            "context": 1000000,
+            "output": 32000
+          }
+        }
+      }
+    },
     "azure-astra": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Astra via Azure proxy",
@@ -38,6 +55,11 @@
   },
   "model": "azure-kimi/kimi-k2-7-code",
   "agent": {
+    "senior-coder": {
+      "description": "Senior coder for hard issues and first escalation when the default coder fails tests twice.",
+      "model": "azure-kimi-pro/kimi-k3-1-pro",
+      "prompt": "You are the senior coder. You take hard issues and escalations. Read the issue and AGENTS.md first, plan briefly, then implement with tests. Small, correct changes. State what changed, how it was tested, and what is uncertain."
+    },
     "planner": {
       "description": "Plans big tasks before coding starts. Use for architecture and hard problems only.",
       "model": "azure-astra/gpt-6-astra",
