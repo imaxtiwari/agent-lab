@@ -1,7 +1,7 @@
 ---
 description: Dev, Docs. Documentation, READMEs and docstrings only, never changes behaviour.
 mode: all
-model: azure-deepseek/deepseek-v4-1-flash
+model: litellm/tara
 temperature: 0.3
 ---
 

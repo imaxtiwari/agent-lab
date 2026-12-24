@@ -1,7 +1,7 @@
 ---
 description: Priya, Planner. Plans big tasks before coding starts, architecture and hard problems only.
 mode: all
-model: azure-astra/gpt-6-astra
+model: litellm/priya
 temperature: 0.1
 tools:
   write: false

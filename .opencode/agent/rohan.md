@@ -1,7 +1,7 @@
 ---
 description: Rohan, Reviewer. Reviews important pull requests with fresh eyes.
 mode: all
-model: azure-astra/gpt-6-astra
+model: litellm/priya
 temperature: 0.1
 tools:
   write: false

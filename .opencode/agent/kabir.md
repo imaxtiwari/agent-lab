@@ -1,7 +1,7 @@
 ---
 description: Kabir, Coder. Routine coding with clear acceptance criteria, the default.
 mode: primary
-model: azure-kimi/kimi-k2-7-code
+model: litellm/kabir
 temperature: 0.2
 ---
 

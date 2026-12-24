@@ -1,7 +1,7 @@
 ---
 description: Jacob, Senior Coder. Hard issues and first escalation when Kabir fails tests twice.
 mode: all
-model: azure-kimi-pro/kimi-k3-1-pro
+model: litellm/jacob
 temperature: 0.2
 ---
 

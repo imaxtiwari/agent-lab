@@ -1,7 +1,7 @@
 ---
 description: Sara, Second Opinion. Independent cross-family reviewer for PRs written by Kimi models.
 mode: all
-model: azure-grok/grok-4.7
+model: litellm/sara
 temperature: 0.1
 tools:
   write: false

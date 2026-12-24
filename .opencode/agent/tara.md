@@ -1,7 +1,7 @@
 ---
 description: Tara, Tester. Writes and extends tests only, never changes source code.
 mode: all
-model: azure-deepseek/deepseek-v4-1-flash
+model: litellm/tara
 temperature: 0.1
 ---
 

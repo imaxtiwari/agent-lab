@@ -85,8 +85,33 @@
           }
         }
       }
+    },
+    "litellm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LiteLLM Proxy (Azure)",
+      "options": {
+        "baseURL": "https://litellm-proxy.wonderfulfield-819ee165.centralindia.azurecontainerapps.io/v1",
+        "apiKey": "{env:LITELLM_MASTER_KEY}"
+      },
+      "models": {
+        "kabir": {
+          "name": "kabir"
+        },
+        "jacob": {
+          "name": "jacob"
+        },
+        "sara": {
+          "name": "sara"
+        },
+        "tara": {
+          "name": "tara"
+        },
+        "priya": {
+          "name": "priya"
+        }
+      }
     }
   },
-  "model": "azure-kimi/kimi-k2-7-code",
+  "model": "litellm/kabir",
   "default_agent": "kabir"
 }
