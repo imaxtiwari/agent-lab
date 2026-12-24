@@ -3,7 +3,7 @@
 # Run in Azure Cloud Shell, right subscription selected.
 set -euo pipefail
 RG="${RG:-agent-lab-rg}"
-LOCATION="${LOCATION:-centralindia}"
+LOCATION="${PG_LOCATION:-eastus2}"
 PG="${PG:-agentlab-pg-$RANDOM}"
 APP="${APP:-litellm-proxy}"
 PG_PASS="$(openssl rand -hex 16)"
