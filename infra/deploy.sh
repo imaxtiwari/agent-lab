@@ -19,7 +19,7 @@ fetch_key() {
   rg=$(az resource list --name "$name" --query "[0].resourceGroup" -o tsv)
   sub=$(az account show --query id -o tsv)
   az rest --method post \
-    --url "https://management.azure.com/subscriptions/$sub/resourceGroups/$rg/providers/Microsoft.CognitiveServices/accounts/$name/listKeys?api-version=2025-04-01" \
+    --url "https://management.azure.com/subscriptions/$sub/resourceGroups/$rg/providers/Microsoft.CognitiveServices/accounts/$name/listKeys?api-version=2025-06-01" \
     --query key1 -o tsv
 }
 AZURE_KIMI_API_KEY="${AZURE_KIMI_API_KEY:-$(fetch_key compass-kimi-fdry)}"
