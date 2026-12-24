@@ -13,20 +13,28 @@ ENDPOINT = "https://compass-codex-fdry.services.ai.azure.com/providers/microsoft
 DEPLOYMENT = "decision-1-1"
 
 PERSONAS = {
-    "coder": "Routine coding task with clear acceptance criteria. Default coder on Kimi K2.7, plain /oc.",
-    "senior_coder": "Hard coding task, tricky logic, or a retry after a failed attempt. Senior coder on Kimi K3.1 Pro, /oc @senior-coder.",
-    "tester": "Writing or extending tests only, no source changes. Tester on DeepSeek Flash, /oc @tester.",
-    "docs": "Documentation, README or docstrings only, no behaviour change. Docs on DeepSeek Flash, /oc @docs.",
-    "planner": "Needs planning or architecture decisions before any code. Planner on Astra, /oc @planner.",
+    "kabir": "Kabir, Coder. Routine coding task with clear acceptance criteria, plain /oc.",
+    "jacob": "Jacob, Senior Coder. Hard coding task, tricky logic, or a retry after a failed attempt, /oc @jacob.",
+    "tara": "Tara, Tester. Writing or extending tests only, no source changes, /oc @tara.",
+    "dev": "Dev, Docs. Documentation, README or docstrings only, no behaviour change, /oc @dev.",
+    "priya": "Priya, Planner. Needs planning or architecture decisions before any code, /oc @priya.",
     "cannot_tell": "Not enough information to route confidently. A human should decide.",
 }
 
+TITLES = {
+    "kabir": "Kabir, Coder",
+    "jacob": "Jacob, Senior Coder",
+    "tara": "Tara, Tester",
+    "dev": "Dev, Docs",
+    "priya": "Priya, Planner",
+}
+
 COMMANDS = {
-    "coder": "/oc fix this issue. Follow AGENTS.md and open a pull request.",
-    "senior_coder": "/oc @senior-coder fix this issue. Follow AGENTS.md and open a pull request.",
-    "tester": "/oc @tester fix this issue. Follow AGENTS.md and open a pull request.",
-    "docs": "/oc @docs fix this issue. Follow AGENTS.md and open a pull request.",
-    "planner": "/oc @planner break this issue into steps with acceptance criteria.",
+    "kabir": "/oc fix this issue. Follow AGENTS.md and open a pull request.",
+    "jacob": "/oc @jacob fix this issue. Follow AGENTS.md and open a pull request.",
+    "tara": "/oc @tara fix this issue. Follow AGENTS.md and open a pull request.",
+    "dev": "/oc @dev fix this issue. Follow AGENTS.md and open a pull request.",
+    "priya": "/oc @priya break this issue into steps with acceptance criteria.",
 }
 
 
@@ -76,7 +84,7 @@ def main() -> int:
     confidence = probs.get(choice)
     difficulty = answers.get("difficulty", {}).get("score")
     lines = ["**Triage suggestion** (Microsoft Decision 1.1, routing only, nothing triggered)"]
-    lines.append(f"- Suggested persona: **{choice}**" + (f" ({confidence:.0%} confidence)" if isinstance(confidence, (int, float)) else ""))
+    lines.append(f"- Suggested persona: **{TITLES.get(choice, choice)}**" + (f" ({confidence:.0%} confidence)" if isinstance(confidence, (int, float)) else ""))
     if isinstance(difficulty, (int, float)):
         lines.append(f"- Difficulty score: {difficulty:.1f} of 4")
     if choice in COMMANDS:
