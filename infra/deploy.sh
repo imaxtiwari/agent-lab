@@ -10,9 +10,6 @@ ACR="${ACR:-agentlabacr$RANDOM}"
 ENV_NAME="${ENV_NAME:-agent-lab-env}"
 APP="${APP:-litellm-proxy}"
 
-: "${AZURE_KIMI_API_KEY:?Set AZURE_KIMI_API_KEY in your shell first}"
-: "${AZURE_KIMI_PRO_API_KEY:?Set AZURE_KIMI_PRO_API_KEY in your shell first}"
-: "${AZURE_ASTRA_API_KEY:?Set AZURE_ASTRA_API_KEY in your shell first}"
 LITELLM_MASTER_KEY="${LITELLM_MASTER_KEY:-sk-$(openssl rand -hex 24)}"
 
 # Fetch keys from Azure directly, nothing to paste.
