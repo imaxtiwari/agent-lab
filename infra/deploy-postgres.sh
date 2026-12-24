@@ -9,12 +9,23 @@ APP="${APP:-litellm-proxy}"
 PG_PASS="$(openssl rand -hex 16)"
 
 echo "Creating Postgres Flexible Server $PG (burstable, cheapest tier)"
-az postgres flexible-server create \
-  --resource-group "$RG" --name "$PG" --location "$LOCATION" \
-  --tier Burstable --sku-name Standard_B1ms \
-  --storage-size 32 --version 16 \
-  --admin-user litellmadmin --admin-password "$PG_PASS" \
-  --public-access 0.0.0.0 --output none
+CREATED=""
+for LOC in southindia centralindia southeastasia westeurope westus2; do
+  echo "Trying $LOC"
+  if az postgres flexible-server create \
+    --resource-group "$RG" --name "$PG" --location "$LOC" \
+    --tier Burstable --sku-name Standard_B1ms \
+    --storage-size 32 --version 16 \
+    --admin-user litellmadmin --admin-password "$PG_PASS" \
+    --public-access 0.0.0.0 --output none 2>/dev/null; then
+    CREATED="$LOC"; break
+  fi
+done
+if [ -z "$CREATED" ]; then
+  echo "Postgres creation failed in all tried regions. Tell Milo."
+  exit 1
+fi
+echo "Postgres created in $CREATED"
 
 az postgres flexible-server db create \
   --resource-group "$RG" --server-name "$PG" --database-name litellm --output none
