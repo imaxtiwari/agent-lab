@@ -25,6 +25,9 @@ jobs:
       - name: Run OpenCode
         uses: anomalyco/opencode/github@latest
         env:
+          # Pin OpenCode 1: the github agent was removed in OpenCode 2,
+          # and the action installs the newest release by default.
+          VERSION: 1.19.6
           AZURE_KIMI_API_KEY: ${{ secrets.AZURE_KIMI_API_KEY }}
           AZURE_KIMI_PRO_API_KEY: ${{ secrets.AZURE_KIMI_PRO_API_KEY }}
           AZURE_ASTRA_API_KEY: ${{ secrets.AZURE_ASTRA_API_KEY }}
