@@ -15,9 +15,12 @@ LITELLM_MASTER_KEY="${LITELLM_MASTER_KEY:-sk-$(openssl rand -hex 24)}"
 # Fetch keys from Azure directly, nothing to paste.
 fetch_key() {
   local name="$1"
-  local rg
-  rg=$(az cognitiveservices account list --query "[?name=='$name'].resourceGroup | [0]" -o tsv)
-  az cognitiveservices account keys list --name "$name" --resource-group "$rg" --query key1 -o tsv
+  local rg sub
+  rg=$(az resource list --name "$name" --query "[0].resourceGroup" -o tsv)
+  sub=$(az account show --query id -o tsv)
+  az rest --method post \
+    --url "https://management.azure.com/subscriptions/$sub/resourceGroups/$rg/providers/Microsoft.CognitiveServices/accounts/$name/listKeys?api-version=2025-04-01" \
+    --query key1 -o tsv
 }
 AZURE_KIMI_API_KEY="${AZURE_KIMI_API_KEY:-$(fetch_key compass-kimi-fdry)}"
 AZURE_KIMI_PRO_API_KEY="${AZURE_KIMI_PRO_API_KEY:-$(fetch_key compass-codex-fdry)}"
