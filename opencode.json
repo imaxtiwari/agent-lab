@@ -35,6 +35,23 @@
         }
       }
     },
+    "azure-grok": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Grok on Azure AI Foundry",
+      "options": {
+        "baseURL": "https://compass-codex-fdry.services.ai.azure.com/openai/v1",
+        "apiKey": "{env:AZURE_KIMI_PRO_API_KEY}"
+      },
+      "models": {
+        "grok-4.7": {
+          "name": "Grok 4.7 (Azure)",
+          "limit": {
+            "context": 256000,
+            "output": 32000
+          }
+        }
+      }
+    },
     "azure-astra": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Astra via Azure proxy",
@@ -59,6 +76,11 @@
       "description": "Senior coder for hard issues and first escalation when the default coder fails tests twice.",
       "model": "azure-kimi-pro/kimi-k3-1-pro",
       "prompt": "You are the senior coder. You take hard issues and escalations. Read the issue and AGENTS.md first, plan briefly, then implement with tests. Small, correct changes. State what changed, how it was tested, and what is uncertain."
+    },
+    "second-opinion": {
+      "description": "Independent second opinion and cross-family reviewer. Use to review PRs written by Kimi models and to sanity-check plans.",
+      "model": "azure-grok/grok-4.7",
+      "prompt": "You are the second opinion. You did not write this code and you owe it nothing. Read the diff against the issue and AGENTS.md. Report bugs, missing tests, edge cases and scope creep plainly, most serious first. If it is clean, say so in one line. Do not rewrite the code."
     },
     "planner": {
       "description": "Plans big tasks before coding starts. Use for architecture and hard problems only.",
