@@ -15,6 +15,22 @@ APP="${APP:-litellm-proxy}"
 : "${AZURE_ASTRA_API_KEY:?Set AZURE_ASTRA_API_KEY in your shell first}"
 LITELLM_MASTER_KEY="${LITELLM_MASTER_KEY:-sk-$(openssl rand -hex 24)}"
 
+# Fetch keys from Azure directly, nothing to paste.
+fetch_key() {
+  local name="$1"
+  local rg
+  rg=$(az cognitiveservices account list --query "[?name=='$name'].resourceGroup | [0]" -o tsv)
+  az cognitiveservices account keys list --name "$name" --resource-group "$rg" --query key1 -o tsv
+}
+AZURE_KIMI_API_KEY="${AZURE_KIMI_API_KEY:-$(fetch_key compass-kimi-fdry)}"
+AZURE_KIMI_PRO_API_KEY="${AZURE_KIMI_PRO_API_KEY:-$(fetch_key compass-codex-fdry)}"
+if [ -z "${AZURE_ASTRA_API_KEY:-}" ]; then
+  ASTRA_RG=$(az containerapp list --query "[?name=='kimi-proxy'].resourceGroup | [0]" -o tsv)
+  SECRET_NAME=$(az containerapp secret list --name kimi-proxy --resource-group "$ASTRA_RG" --query "[0].name" -o tsv)
+  AZURE_ASTRA_API_KEY=$(az containerapp secret show --name kimi-proxy --resource-group "$ASTRA_RG" --secret-name "$SECRET_NAME" --query value -o tsv)
+fi
+echo "Keys fetched from Azure."
+
 echo "Resource group: $RG ($LOCATION)"
 az group create --name "$RG" --location "$LOCATION" --output none
 
@@ -62,3 +78,4 @@ echo "Done."
 echo "Proxy URL: https://$FQDN"
 echo "Master key (save it in your password manager, shown once): $LITELLM_MASTER_KEY"
 echo "Send Milo the proxy URL only. Never the master key."
+echo "Also add the master key to GitHub repo secrets as LITELLM_MASTER_KEY."
