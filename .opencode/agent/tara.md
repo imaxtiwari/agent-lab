@@ -1,7 +1,7 @@
 ---
 description: Tara, Tester. Writes and extends tests only, never changes source code.
 mode: all
-model: litellm/tara
+model: litellm-tara/tara
 temperature: 0.1
 ---
 

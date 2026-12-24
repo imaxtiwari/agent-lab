@@ -1,7 +1,7 @@
 ---
 description: Priya, Planner. Plans big tasks before coding starts, architecture and hard problems only.
 mode: all
-model: litellm/priya
+model: litellm-priya/priya
 temperature: 0.1
 tools:
   write: false

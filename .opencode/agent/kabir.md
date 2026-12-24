@@ -1,7 +1,7 @@
 ---
 description: Kabir, Coder. Routine coding with clear acceptance criteria, the default.
 mode: primary
-model: litellm/kabir
+model: litellm-kabir/kabir
 temperature: 0.2
 ---
 

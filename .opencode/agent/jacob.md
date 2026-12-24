@@ -1,7 +1,7 @@
 ---
 description: Jacob, Senior Coder. Hard issues and first escalation when Kabir fails tests twice.
 mode: all
-model: litellm/jacob
+model: litellm-jacob/jacob
 temperature: 0.2
 ---
 

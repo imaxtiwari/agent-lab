@@ -110,8 +110,73 @@
           "name": "priya"
         }
       }
+    },
+    "litellm-kabir": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LiteLLM kabir capped key",
+      "options": {
+        "baseURL": "https://litellm-proxy.wonderfulfield-819ee165.centralindia.azurecontainerapps.io/v1",
+        "apiKey": "{env:LITELLM_KEY_KABIR}"
+      },
+      "models": {
+        "kabir": {
+          "name": "kabir"
+        }
+      }
+    },
+    "litellm-jacob": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LiteLLM jacob capped key",
+      "options": {
+        "baseURL": "https://litellm-proxy.wonderfulfield-819ee165.centralindia.azurecontainerapps.io/v1",
+        "apiKey": "{env:LITELLM_KEY_JACOB}"
+      },
+      "models": {
+        "jacob": {
+          "name": "jacob"
+        }
+      }
+    },
+    "litellm-sara": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LiteLLM sara capped key",
+      "options": {
+        "baseURL": "https://litellm-proxy.wonderfulfield-819ee165.centralindia.azurecontainerapps.io/v1",
+        "apiKey": "{env:LITELLM_KEY_SARA}"
+      },
+      "models": {
+        "sara": {
+          "name": "sara"
+        }
+      }
+    },
+    "litellm-tara": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LiteLLM tara capped key",
+      "options": {
+        "baseURL": "https://litellm-proxy.wonderfulfield-819ee165.centralindia.azurecontainerapps.io/v1",
+        "apiKey": "{env:LITELLM_KEY_TARA}"
+      },
+      "models": {
+        "tara": {
+          "name": "tara"
+        }
+      }
+    },
+    "litellm-priya": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LiteLLM priya capped key",
+      "options": {
+        "baseURL": "https://litellm-proxy.wonderfulfield-819ee165.centralindia.azurecontainerapps.io/v1",
+        "apiKey": "{env:LITELLM_KEY_PRIYA}"
+      },
+      "models": {
+        "priya": {
+          "name": "priya"
+        }
+      }
     }
   },
-  "model": "litellm/kabir",
+  "model": "litellm-kabir/kabir",
   "default_agent": "kabir"
 }

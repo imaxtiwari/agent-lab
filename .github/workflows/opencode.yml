@@ -32,5 +32,10 @@ jobs:
           AZURE_KIMI_PRO_API_KEY: ${{ secrets.AZURE_KIMI_PRO_API_KEY }}
           AZURE_ASTRA_API_KEY: ${{ secrets.AZURE_ASTRA_API_KEY }}
           LITELLM_MASTER_KEY: ${{ secrets.LITELLM_MASTER_KEY }}
+          LITELLM_KEY_PRIYA: ${{ secrets.LITELLM_KEY_PRIYA }}
+          LITELLM_KEY_TARA: ${{ secrets.LITELLM_KEY_TARA }}
+          LITELLM_KEY_SARA: ${{ secrets.LITELLM_KEY_SARA }}
+          LITELLM_KEY_JACOB: ${{ secrets.LITELLM_KEY_JACOB }}
+          LITELLM_KEY_KABIR: ${{ secrets.LITELLM_KEY_KABIR }}
         with:
           model: azure-kimi/kimi-k2-7-code

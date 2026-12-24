@@ -1,7 +1,7 @@
 ---
 description: Dev, Docs. Documentation, READMEs and docstrings only, never changes behaviour.
 mode: all
-model: litellm/tara
+model: litellm-tara/tara
 temperature: 0.3
 ---
 
