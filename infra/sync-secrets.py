@@ -2,7 +2,7 @@
 """Fetch agent secrets from Azure and write them as GitHub repo secrets.
 Run in Azure Cloud Shell. Needs: az logged in, GITHUB_PAT env with
 Secrets read/write on the target repo. Values never print."""
-import base64, json, os, subprocess, sys, urllib.request
+import base64, json, os, subprocess, sys, time, urllib.request
 
 REPO = sys.argv[1] if len(sys.argv) > 1 else "imaxtiwari/pf-copilot"
 PAT = os.environ.get("GITHUB_PAT") or subprocess.run(["gh","auth","token"],capture_output=True,text=True).stdout.strip()
@@ -37,7 +37,7 @@ def http(method, url, body=None, headers=None):
 def new_virtual_key(master, persona, cap):
     req = urllib.request.Request(f"{PROXY}/key/generate", method="POST",
         data=json.dumps({"models": [persona], "max_budget": cap,
-                         "budget_duration": "30d", "key_alias": f"{persona}-{REPO.split('/')[1]}"}).encode(),
+                         "budget_duration": "30d", "key_alias": f"{persona}-{REPO.split('/')[1]}-{int(time.time())}"}).encode(),
         headers={"Authorization": f"Bearer {master}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req) as r:
         return json.loads(r.read())["key"]
