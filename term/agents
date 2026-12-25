@@ -1,34 +1,40 @@
 #!/usr/bin/env bash
-# agents: control your coding team from the Mac terminal
 set -uo pipefail
 REPO="${AGENTS_REPO:-imaxtiwari/agent-lab}"
-B=$'\033[1m'; D=$'\033[2m'; G=$'\033[32m'; Y=$'\033[33m'; C=$'\033[36m'; R=$'\033[31m'; N=$'\033[0m'
-line() { printf "${D}%s${N}\n" "────────────────────────────────────────────────────────"; }
-head2() { printf "\n${B}${C}%s${N}\n" "$1"; line; }
-
-status() {
-  printf "\n${B}  AGENT TEAM${N}  ${D}%s${N}\n" "$REPO"; line
-  head2 "  ISSUES"
-  gh issue list -R "$REPO" --limit 10 --json number,title,updatedAt \
-    --template '{{range .}}  {{printf "#%-4v" .number}} {{.title}}{{"\n"}}{{else}}  none{{"\n"}}{{end}}' 2>/dev/null || echo "  none"
-  head2 "  PULL REQUESTS"
-  gh pr list -R "$REPO" --limit 10 --json number,title,author \
-    --template '{{range .}}  {{printf "#%-4v" .number}} {{.title}}  ${D}by {{.author.login}}${N}{{"\n"}}{{else}}  none{{"\n"}}{{end}}' 2>/dev/null || echo "  none"
-  head2 "  RUNS"
-  gh run list -R "$REPO" --limit 6 --json status,conclusion,displayTitle,workflowName,createdAt \
-    --template '{{range .}}  {{if eq .status "completed"}}{{if eq .conclusion "success"}}'"${G}"'✓'"${N}"'{{else}}'"${R}"'✗'"${N}"'{{end}}{{else}}'"${Y}"'●'"${N}"'{{end}}  {{.workflowName}}  ${D}{{.displayTitle}}${N}{{"\n"}}{{end}}' 2>/dev/null
-  line
-  printf "${D}  agents new \"task\" · agents go ISSUE PERSONA · agents pr N · agents merge N${N}\n\n"
-}
-
 case "${1:-status}" in
-  status) status ;;
+  status)
+    REPO="$REPO" python3 - << 'PY'
+import json, os, subprocess
+repo = os.environ["REPO"]
+B,D,G,Y,C,R,N = "\033[1m","\033[2m","\033[32m","\033[33m","\033[36m","\033[31m","\033[0m"
+def gh(*a):
+    try: return json.loads(subprocess.run(["gh",*a],capture_output=True,text=True,timeout=30).stdout or "[]")
+    except Exception: return []
+def line(): print(f"{D}{'─'*56}{N}")
+def head(t): print(f"\n{B}{C}  {t}{N}"); line()
+print(f"\n{B}  AGENT TEAM{N}  {D}{repo}{N}"); line()
+head("ISSUES")
+issues = gh("issue","list","-R",repo,"--limit","10","--json","number,title")
+print("\n".join(f"  #{i['number']:<4} {i['title']}" for i in issues) or "  none")
+head("PULL REQUESTS")
+prs = gh("pr","list","-R",repo,"--limit","10","--json","number,title,author")
+print("\n".join(f"  #{p['number']:<4} {p['title']}  {D}by {p['author']['login']}{N}" for p in prs) or "  none")
+head("RUNS")
+runs = gh("run","list","-R",repo,"--limit","6","--json","status,conclusion,displayTitle,workflowName")
+for r in runs:
+    mark = f"{G}✓{N}" if r["status"]=="completed" and r["conclusion"]=="success" else \
+           f"{R}✗{N}" if r["status"]=="completed" else f"{Y}●{N}"
+    print(f"  {mark}  {r['workflowName']:<10} {D}{r['displayTitle'][:44]}{N}")
+line()
+print(f"{D}  agents new \"task\" · agents go ISSUE PERSONA · agents pr N · agents merge N{N}\n")
+PY
+    ;;
   new) gh issue create -R "$REPO" --title "$2" --body "$2" ;;
   go) gh issue comment "$2" -R "$REPO" --body "/oc @${3:-kabir} fix this issue. Follow AGENTS.md and open a pull request."
-      printf "${G}✓${N} %s sent to issue #%s in %s\n" "${3:-kabir}" "$2" "$REPO" ;;
+      echo "✓ ${3:-kabir} sent to issue #$2 in $REPO" ;;
   pr) gh pr diff "$2" -R "$REPO" | head -200 ;;
   merge) gh pr review "$2" -R "$REPO" --approve && gh pr merge "$2" -R "$REPO" --squash --delete-branch
-         printf "${G}✓${N} PR #%s merged\n" "$2" ;;
+         echo "✓ PR #$2 merged" ;;
   watch) gh run watch -R "$REPO" ;;
   *) echo "agents | agents new \"task\" | agents go ISSUE PERSONA | agents pr N | agents merge N | agents watch" ;;
 esac
