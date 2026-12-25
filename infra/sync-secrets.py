@@ -49,7 +49,7 @@ secrets = {
     "AZURE_KIMI_PRO_API_KEY": foundry_key("compass-codex-fdry"),
     "AZURE_ASTRA_API_KEY": app_secret("kimi-proxy", "compass-rg", "astra-key") if False else None,
     "LITELLM_MASTER_KEY": master,
-    "WATCHDOG_PAT": PAT,
+    "WATCHDOG_PAT": os.environ.get("GITHUB_PAT"),
 }
 # Astra key: first secret of kimi-proxy, name unknown, list then take value
 names = az("containerapp", "secret", "list", "-n", "kimi-proxy", "-g", "compass-rg",
@@ -69,6 +69,7 @@ except ImportError:
 pub = http("GET", f"https://api.github.com/repos/{REPO}/actions/secrets/public-key")
 box = public.SealedBox(public.PublicKey(pub["key"].encode(), encoding.Base64Encoder()))
 for name, value in secrets.items():
+    if not value: continue
     enc = base64.b64encode(box.encrypt(value.encode())).decode()
     http("PUT", f"https://api.github.com/repos/{REPO}/actions/secrets/{name}",
          {"encrypted_value": enc, "key_id": pub["key_id"]})
