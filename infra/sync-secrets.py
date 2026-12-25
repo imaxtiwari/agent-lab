@@ -5,7 +5,7 @@ Secrets read/write on the target repo. Values never print."""
 import base64, json, os, subprocess, sys, urllib.request
 
 REPO = sys.argv[1] if len(sys.argv) > 1 else "imaxtiwari/pf-copilot"
-PAT = os.environ["GITHUB_PAT"]
+PAT = os.environ.get("GITHUB_PAT") or subprocess.run(["gh","auth","token"],capture_output=True,text=True).stdout.strip()
 SUB = "57cee2d2-c116-4f28-b703-b47ff2a64b04"
 PROXY = "https://litellm-proxy.wonderfulfield-819ee165.centralindia.azurecontainerapps.io"
 
