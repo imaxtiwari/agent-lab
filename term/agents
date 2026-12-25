@@ -1,24 +1,34 @@
 #!/usr/bin/env bash
 # agents: control your coding team from the Mac terminal
-# Usage: agents [repo]           status of issues, PRs, runs
-#        agents new "task"       create issue, triage suggests persona
-#        agents go 12 kabir      trigger persona on issue 12
-#        agents pr 14            show PR diff
-#        agents merge 14         approve and squash merge
-#        agents watch            live runs
-set -euo pipefail
+set -uo pipefail
 REPO="${AGENTS_REPO:-imaxtiwari/agent-lab}"
+B=$'\033[1m'; D=$'\033[2m'; G=$'\033[32m'; Y=$'\033[33m'; C=$'\033[36m'; R=$'\033[31m'; N=$'\033[0m'
+line() { printf "${D}%s${N}\n" "────────────────────────────────────────────────────────"; }
+head2() { printf "\n${B}${C}%s${N}\n" "$1"; line; }
+
+status() {
+  printf "\n${B}  AGENT TEAM${N}  ${D}%s${N}\n" "$REPO"; line
+  head2 "  ISSUES"
+  gh issue list -R "$REPO" --limit 10 --json number,title,updatedAt \
+    --template '{{range .}}  {{printf "#%-4v" .number}} {{.title}}{{"\n"}}{{else}}  none{{"\n"}}{{end}}' 2>/dev/null || echo "  none"
+  head2 "  PULL REQUESTS"
+  gh pr list -R "$REPO" --limit 10 --json number,title,author \
+    --template '{{range .}}  {{printf "#%-4v" .number}} {{.title}}  ${D}by {{.author.login}}${N}{{"\n"}}{{else}}  none{{"\n"}}{{end}}' 2>/dev/null || echo "  none"
+  head2 "  RUNS"
+  gh run list -R "$REPO" --limit 6 --json status,conclusion,displayTitle,workflowName,createdAt \
+    --template '{{range .}}  {{if eq .status "completed"}}{{if eq .conclusion "success"}}'"${G}"'✓'"${N}"'{{else}}'"${R}"'✗'"${N}"'{{end}}{{else}}'"${Y}"'●'"${N}"'{{end}}  {{.workflowName}}  ${D}{{.displayTitle}}${N}{{"\n"}}{{end}}' 2>/dev/null
+  line
+  printf "${D}  agents new \"task\" · agents go ISSUE PERSONA · agents pr N · agents merge N${N}\n\n"
+}
+
 case "${1:-status}" in
-  status)
-    echo "== $REPO =="
-    echo "-- Open issues --"; gh issue list -R "$REPO" --limit 10
-    echo "-- Open PRs --"; gh pr list -R "$REPO" --limit 10
-    echo "-- Recent runs --"; gh run list -R "$REPO" --limit 5 ;;
+  status) status ;;
   new) gh issue create -R "$REPO" --title "$2" --body "$2" ;;
-  go) gh issue comment "$2" -R "$REPO" --body "/oc @${3:-kabir} fix this issue. Follow AGENTS.md and open a pull request." ;;
-  pr) gh pr diff "$2" -R "$REPO" ;;
-  merge) gh pr review "$2" -R "$REPO" --approve; gh pr merge "$2" -R "$REPO" --squash --delete-branch ;;
+  go) gh issue comment "$2" -R "$REPO" --body "/oc @${3:-kabir} fix this issue. Follow AGENTS.md and open a pull request."
+      printf "${G}✓${N} %s sent to issue #%s in %s\n" "${3:-kabir}" "$2" "$REPO" ;;
+  pr) gh pr diff "$2" -R "$REPO" | head -200 ;;
+  merge) gh pr review "$2" -R "$REPO" --approve && gh pr merge "$2" -R "$REPO" --squash --delete-branch
+         printf "${G}✓${N} PR #%s merged\n" "$2" ;;
   watch) gh run watch -R "$REPO" ;;
-  repo) echo "export AGENTS_REPO=$2" ;;
   *) echo "agents | agents new \"task\" | agents go ISSUE PERSONA | agents pr N | agents merge N | agents watch" ;;
 esac
