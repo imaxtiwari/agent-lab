@@ -26,7 +26,7 @@ for r in runs:
            f"{R}✗{N}" if r["status"]=="completed" else f"{Y}●{N}"
     print(f"  {mark}  {r['workflowName']:<10} {D}{r['displayTitle'][:44]}{N}")
 line()
-print(f"{D}  agents new \"task\" · agents go ISSUE PERSONA · agents pr N · agents merge N{N}\n")
+print(f"{D}  agents new \"task\" · agents go ISSUE PERSONA · agents view N · agents pr N · agents merge N{N}\n")
 PY
     ;;
   new) gh issue create -R "$REPO" --title "$2" --body "$2" ;;
@@ -36,5 +36,7 @@ PY
   merge) gh pr review "$2" -R "$REPO" --approve && gh pr merge "$2" -R "$REPO" --squash --delete-branch
          echo "✓ PR #$2 merged" ;;
   watch) gh run watch -R "$REPO" ;;
+  view) gh issue view "$2" -R "$REPO" --comments ;;
+  close) gh issue close "$2" -R "$REPO" ;;
   *) echo "agents | agents new \"task\" | agents go ISSUE PERSONA | agents pr N | agents merge N | agents watch" ;;
 esac
